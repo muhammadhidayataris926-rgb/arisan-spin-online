@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arisan Spin Putar Syariah</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f3;color:#18352b}
+header{background:#075b43;color:white;text-align:center;padding:25px 15px}
+header h1{margin:0;font-size:25px}
+header p{margin:9px 0 0;color:#d9f5e8}
+main{max-width:1000px;margin:22px auto;padding:0 15px}
+.card{background:white;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px #0000000d}
+h2{font-size:19px;margin-top:0}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+textarea{width:100%;height:180px;padding:12px;border:1px solid #ccd8d1;border-radius:10px;font-size:15px;resize:vertical}
+button{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:#087c57;color:white}
+.secondary{background:#e4f2eb;color:#075b43}
+button:disabled{opacity:.5;cursor:not-allowed}
+.wheel-wrap{position:relative;width:min(100%,380px);margin:10px auto}
+canvas{width:100%;height:auto;display:block}
+.pointer{position:absolute;top:-5px;left:50%;transform:translateX(-50%);z-index:2;
+width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;
+border-top:35px solid #e2a62c;filter:drop-shadow(0 2px 2px #555)}
+.center{text-align:center}
+.result{background:#e8f7ee;border-radius:12px;padding:16px;text-align:center;margin-top:15px}
+.winner{font-size:25px;font-weight:bold;color:#087c57;margin:8px}
+ul{padding-left:22px}
+li{padding:7px 0;border-bottom:1px solid #eee}
+.small{font-size:13px;color:#687a71}
+.status{font-size:13px;color:#687a71}
+footer{text-align:center;padding:20px;color:#718078;font-size:12px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}header h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+<h1>ARISAN SPIN PUTAR SYARIAH</h1>
+<p>Undian Arisan Online • Jujur • Terbuka • Transparan</p>
+</header>
+
+<main>
+<div class="card">
+<h2>🎯 Roda Pemutaran Arisan</h2>
+<div class="wheel-wrap">
+<div class="pointer"></div>
+<canvas id="wheel" width="700" height="700"></canvas>
+</div>
+<div class="center">
+<button class="primary" id="spinBtn" onclick="spin()">🎡 MULAI SPIN</button>
+<p class="status" id="status">Siap melakukan pemutaran</p>
+</div>
+<div class="result">
+<div>Pemenang putaran ini</div>
+<div class="winner" id="winner">Belum ada pemenang</div>
+<div class="small" id="winnerDate">Silakan mulai spin</div>
+</div>
+</div>
+
+<div class="layout">
+<div class="card">
+<h2>👥 Daftar Peserta</h2>
+<p class="small">Masukkan satu nama pada setiap baris.</p>
+<textarea id="names" placeholder="Nama peserta 1&#10;Nama peserta 2&#10;Nama peserta 3">Peserta 1
+Peserta 2
+Peserta 3
+Peserta 4
+Peserta 5
+Peserta 6
+Peserta 7
+Peserta 8</textarea>
+<p id="count" class="small">Jumlah peserta: 8</p>
+<button class="secondary" onclick="updateNames()">Perbarui Peserta</button>
+<p><label><input type="checkbox" id="removeWinner" checked> Keluarkan pemenang dari putaran berikutnya</label></p>
+</div>
+
+<div class="card">
+<h2>🏆 Riwayat Pemenang</h2>
+<ul id="history"><li>Belum ada riwayat pemutaran</li></ul>
+<button class="secondary" onclick="clearHistory()">Hapus Riwayat</button>
+</div>
+</div>
+
+<div class="card">
+<h2>📌 Informasi Arisan</h2>
+<p>Pastikan daftar peserta sudah benar sebelum pemutaran dimulai. Hasil pemutaran akan ditampilkan pada bagian pemenang dan riwayat.</p>
+<p class="small">Versi awal website. Data saat ini tersimpan di perangkat yang digunakan dan belum tersinkronisasi dengan peserta lain.</p>
+</div>
+</main>
+
+<footer>ARISAN SPIN PUTAR SYARIAH © 2026</footer>
+
+<script>
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+const colors=["#087c57","#e5a52b","#2367a5","#c44b64","#8055a5","#159c91","#d17b32","#477b49"];
+let names=[];
+let angle=0;
+let spinning=false;
+let history=[];
+let winnerIndex=-1;
+
+function getNames(){
+ return document.getElementById("names").value
+ .split("\n").map(n=>n.trim()).filter(n=>n.length>0);
+}
+
+function drawWheel(){
+ const size=canvas.width;
+ const c=size/2;
+ const radius=335;
+ ctx.clearRect(0,0,size,size);
+ if(names.length===0){
+  ctx.fillStyle="#dce8e1";
+  ctx.beginPath();ctx.arc(c,c,radius,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#18352b";ctx.font="bold 28px Arial";
+  ctx.textAlign="center";ctx.fillText("Masukkan peserta",c,c);
+  return;
+ }
+ const slice=Math.PI*2/names.length;
+ names.forEach((name,i)=>{
+  const start=angle+i*slice-Math.PI/2;
+  const end=start+slice;
+  ctx.beginPath();ctx.moveTo(c,c);
+  ctx.arc(c,c,radius,start,end);ctx.closePath();
+  ctx.fillStyle=colors[i%colors.length];ctx.fill();
+  ctx.strokeStyle="white";ctx.lineWidth=4;ctx.stroke();
+  ctx.save();ctx.translate(c,c);
+  ctx.rotate(start+slice/2);
+  ctx.textAlign="right";ctx.fillStyle="white";
+  ctx.font="bold "+Math.max(14,Math.min(24,180/names.length))+"px Arial";
+  let label=name;
+  if(label.length>19)label=label.slice(0,17)+"…";
+  ctx.fillText(label,radius-22,8);
+  ctx.restore();
+ });
+ ctx.beginPath();ctx.arc(c,c,42,0,Math.PI*2);
+ ctx.fillStyle="#fff";ctx.fill();
+ ctx.strokeStyle="#e5a52b";ctx.lineWidth=8;ctx.stroke();
+ ctx.fillStyle="#075b43";ctx.font="bold 18px Arial";
+ ctx.textAlign="center";ctx.fillText("ARISAN",c,c+6);
+}
+
+function updateNames(){
+ if(spinning)return;
+ names=getNames();
+ document.getElementById("count").textContent="Jumlah peserta: "+names.length;
+ document.getElementById("winner").textContent="Belum ada pemenang";
+ document.getElementById("status").textContent="Daftar peserta diperbarui";
+ drawWheel();
+}
+
+function spin(){
+ if(spinning)return;
+ names=getNames();
+ if(names.length<2){
+  alert("Masukkan minimal 2 peserta terlebih dahulu.");
+  return;
+ }
+ spinning=true;
+ const btn=document.getElementById("spinBtn");
+ btn.disabled=true;
+ document.getElementById("status").textContent="Roda sedang berputar...";
+ document.getElementById("winner").textContent="Menentukan pemenang...";
+ const slice=2*Math.PI/names.length;
+ const selected=Math.floor(Math.random()*names.length);
+ const target=- (selected+0.5)*slice;
+ const current=angle;
+ const extra=8*Math.PI*2;
+ const finalAngle=extra+target;
+ const duration=5500;
+ const start=performance.now();
+
+ function animate(now){
+  let t=Math.min((now-start)/duration,1);
+  let eased=1-Math.pow(1-t,4);
+  angle=current+(finalAngle-current)*eased;
+  drawWheel();
+  if(t<1){
+   requestAnimationFrame(animate);
+  }else{
+   angle=((angle%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+   finishSpin(selected);
+  }
+ }
+ requestAnimationFrame(animate);
+}
+
+function finishSpin(index){
+ const name=names[index];
+ winnerIndex=index;
+ document.getElementById("winner").textContent=name;
+ const date=new Date().toLocaleString("id-ID");
+ document.getElementById("winnerDate").textContent=date;
+ document.getElementById("status").textContent="Pemutaran selesai!";
+ history.unshift({name,date});
+ renderHistory();
+ if(document.getElementById("removeWinner").checked){
+  names.splice(index,1);
+  document.getElementById("names").value=names.join("\n");
+  document.getElementById("count").textContent="Jumlah peserta: "+names.length;
+  drawWheel();
+ }
+ spinning=false;
+ document.getElementById("spinBtn").disabled=false;
+}
+
+function renderHistory(){
+ const list=document.getElementById("history");
+ list.innerHTML="";
+ if(history.length===0){
+  list.innerHTML="<li>Belum ada riwayat pemutaran</li>";
+  return;
+ }
+ history.forEach((item,i)=>{
+  const li=document.createElement("li");
+  li.textContent="Putaran "+(history.length-i)+": "+item.name+" — "+item.date;
+  list.appendChild(li);
+ });
+}
+
+function clearHistory(){
+ if(spinning)return;
+ if(confirm("Yakin ingin menghapus semua riwayat?")){
+  history=[];
+  renderHistory();
+ }
+}
+
+updateNames();
+</script>
+</body>
+</html>
